@@ -1,0 +1,82 @@
+# Configuration Discord avancée avec embeds colorés
+receivers:
+- name: 'discord-critical'
+  webhook_configs:
+  - url: 'VOTRE_WEBHOOK_DISCORD_ICI'
+    send_resolved: true
+    http_config:
+      headers:
+        Content-Type: 'application/json'
+    # Message avec embed Discord
+    body: |
+      {
+        "content": "🚨 **ALERTE CRITIQUE DÉTECTÉE**",
+        "embeds": [
+          {
+            "title": "{{ .GroupLabels.alertname }}",
+            "description": "{{ .CommonAnnotations.description }}",
+            "color": 15158332,
+            "fields": [
+              {
+                "name": "🖥️ Serveur",
+                "value": "{{ .GroupLabels.instance }}",
+                "inline": true
+              },
+              {
+                "name": "⏰ Heure",
+                "value": "{{ .StartsAt.Format \"15:04:05\" }}",
+                "inline": true
+              },
+              {
+                "name": "🔧 Action",
+                "value": "Vérification immédiate nécessaire !",
+                "inline": false
+              }
+            ],
+            "footer": {
+              "text": "Prometheus AlertManager"
+            },
+            "timestamp": "{{ .StartsAt.Format \"2006-01-02T15:04:05Z07:00\" }}"
+          }
+        ]
+      }
+
+- name: 'discord-warning'
+  webhook_configs:
+  - url: 'VOTRE_WEBHOOK_DISCORD_ICI'
+    send_resolved: true
+    http_config:
+      headers:
+        Content-Type: 'application/json'
+    body: |
+      {
+        "content": "⚠️ **ALERTE WARNING**",
+        "embeds": [
+          {
+            "title": "{{ .GroupLabels.alertname }}",
+            "description": "{{ .CommonAnnotations.description }}",
+            "color": 16776960,
+            "fields": [
+              {
+                "name": "🖥️ Serveur",
+                "value": "{{ .GroupLabels.instance }}",
+                "inline": true
+              },
+              {
+                "name": "⏰ Heure",
+                "value": "{{ .StartsAt.Format \"15:04:05\" }}",
+                "inline": true
+              },
+              {
+                "name": "👀 Action",
+                "value": "Surveillance recommandée",
+                "inline": false
+              }
+            ],
+            "footer": {
+              "text": "Prometheus AlertManager"
+            },
+            "timestamp": "{{ .StartsAt.Format \"2006-01-02T15:04:05Z07:00\" }}"
+          }
+        ]
+      }

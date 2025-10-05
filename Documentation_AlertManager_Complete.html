@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation Complète - AlertManager et Règles d'Alerte</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+        h2 {
+            color: #34495e;
+            border-left: 4px solid #3498db;
+            padding-left: 15px;
+            margin-top: 40px;
+            font-size: 1.8em;
+        }
+        h3 {
+            color: #2c3e50;
+            margin-top: 30px;
+            font-size: 1.4em;
+        }
+        h4 {
+            color: #34495e;
+            margin-top: 20px;
+            font-size: 1.2em;
+        }
+        .file-section {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        .alert-rules {
+            border-left: 5px solid #e74c3c;
+        }
+        .alertmanager-config {
+            border-left: 5px solid #f39c12;
+        }
+        .code-block {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+            position: relative;
+            font-size: 14px;
+        }
+        .code-block::before {
+            content: attr(data-title);
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            background-color: #3498db;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .alert-item {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .alert-critical {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        .alert-warning {
+            background-color: #fff3cd;
+            border-color: #ffeaa7;
+        }
+        .alert-info {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .field-explanation {
+            background-color: #e8f4fd;
+            border: 1px solid #b3d9ff;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .field-name {
+            font-family: 'Courier New', monospace;
+            background-color: #f1f3f4;
+            padding: 3px 6px;
+            border-radius: 3px;
+            color: #d73a49;
+            font-weight: bold;
+        }
+        .field-desc {
+            color: #586069;
+            margin-top: 5px;
+        }
+        .toc {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .toc ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .toc li {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        .toc li::before {
+            content: "📋 ";
+        }
+        .toc a {
+            text-decoration: none;
+            color: #3498db;
+            font-weight: 500;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        .example-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .example-title {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        .workflow-diagram {
+            background-color: #f8f9fa;
+            border: 2px solid #6c757d;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .workflow-step {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .workflow-arrow {
+            color: #6c757d;
+            font-size: 1.5em;
+            margin: 0 10px;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .critical {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .warning {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        .info {
+            color: #17a2b8;
+            font-weight: bold;
+        }
+        .discord-preview {
+            background-color: #2c2f33;
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .discord-embed {
+            background-color: #36393f;
+            border-left: 4px solid #e74c3c;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .discord-field {
+            margin: 8px 0;
+        }
+        .discord-field-name {
+            color: #ffffff;
+            font-weight: bold;
+        }
+        .discord-field-value {
+            color: #b9bbbe;
+        }
+        .command-box {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+        .command-box::before {
+            content: "$ ";
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .comparison-table th,
+        .comparison-table td {
+            border: 1px solid #dee2e6;
+            padding: 12px;
+            text-align: left;
+        }
+        .comparison-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .comparison-table .critical {
+            background-color: #f8d7da;
+        }
+        .comparison-table .warning {
+            background-color: #fff3cd;
+        }
+        .comparison-table .info {
+            background-color: #d4edda;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Documentation Complète - AlertManager</h1>
+        
+        <div class="toc">
+            <h3>📋 Table des matières</h3>
+            <ul>
+                <li><a href="#overview">1. Vue d'ensemble</a></li>
+                <li><a href="#alert-rules">2. Fichier alert.rules - Règles d'alerte</a></li>
+                <li><a href="#alertmanager-config">3. Fichier config.yml - Configuration AlertManager</a></li>
+                <li><a href="#workflow">4. Workflow des alertes</a></li>
+                <li><a href="#examples">5. Exemples pratiques</a></li>
+                <li><a href="#troubleshooting">6. Dépannage</a></li>
+                <li><a href="#best-practices">7. Bonnes pratiques</a></li>
+            </ul>
+        </div>
+
+        <h2 id="overview">🌐 Vue d'ensemble</h2>
+        
+        <div class="info-box">
+            <h3>🎯 Objectif du système d'alertes</h3>
+            <p>Le système d'alertes Prometheus/AlertManager permet de :</p>
+            <ul>
+                <li><strong>Détecter automatiquement</strong> les problèmes sur vos serveurs et conteneurs</li>
+                <li><strong>Envoyer des notifications</strong> via Discord, email, Slack, etc.</li>
+                <li><strong>Grouper et filtrer</strong> les alertes pour éviter le spam</li>
+                <li><strong>Définir des escalades</strong> selon la criticité</li>
+            </ul>
+        </div>
+
+        <div class="workflow-diagram">
+            <h3>🔄 Workflow des alertes</h3>
+            <div class="workflow-step">Prometheus</div>
+            <span class="workflow-arrow">→</span>
+            <div class="workflow-step">Alert.rules</div>
+            <span class="workflow-arrow">→</span>
+            <div class="workflow-step">AlertManager</div>
+            <span class="workflow-arrow">→</span>
+            <div class="workflow-step">Discord</div>
+            <p style="margin-top: 15px; color: #6c757d;">
+                <strong>1.</strong> Prometheus collecte les métriques<br>
+                <strong>2.</strong> Évalue les règles d'alerte<br>
+                <strong>3.</strong> Envoie les alertes à AlertManager<br>
+                <strong>4.</strong> AlertManager route vers Discord
+            </p>
+        </div>
+
+        <h2 id="alert-rules">📋 Fichier alert.rules - Règles d'alerte</h2>
+
+        <div class="file-section alert-rules">
+            <h3>🎯 Structure générale</h3>
+            <div class="code-block" data-title="Structure alert.rules">
+groups:
+- name: nom_du_groupe
+  rules:
+  - alert: nom_alerte
+    expr: expression_prometheus
+    for: durée_avant_alerte
+    labels:
+      severity: critical|warning|info
+    annotations:
+      summary: "Résumé de l'alerte"
+      description: "Description détaillée"
+            </div>
+
+            <h4>📝 Explication des champs principaux</h4>
+            
+            <div class="field-explanation">
+                <div class="field-name">groups</div>
+                <div class="field-desc">Regroupe les règles d'alerte par catégorie (targets, host, containers, etc.)</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">alert</div>
+                <div class="field-desc">Nom unique de l'alerte (ex: container_down, high_cpu_load)</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">expr</div>
+                <div class="field-desc">Expression PromQL qui définit la condition d'alerte</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">for</div>
+                <div class="field-desc">Durée pendant laquelle la condition doit être vraie avant d'envoyer l'alerte</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">labels</div>
+                <div class="field-desc">Métadonnées attachées à l'alerte (severity, environment, etc.)</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">annotations</div>
+                <div class="field-desc">Informations affichées dans les notifications (summary, description)</div>
+            </div>
+
+            <h3>🚨 Groupe "targets" - Surveillance des services de monitoring</h3>
+            
+            <div class="alert-item alert-critical">
+                <h4>🔍 Alerte : monitor_service_down</h4>
+                <div class="code-block" data-title="Règle monitor_service_down">
+- alert: monitor_service_down
+  expr: up == 0
+  for: 30s
+  labels:
+    severity: critical
+  annotations:
+    summary: "Monitor service non-operational"
+    description: "Service {{ $labels.instance }} is down."
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">up == 0</div>
+                    <div class="field-desc">La métrique 'up' est 0 quand un service (NodeExporter, cAdvisor, etc.) est inaccessible</div>
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">{{ $labels.instance }}</div>
+                    <div class="field-desc">Variable Prometheus qui sera remplacée par l'adresse du service down</div>
+                </div>
+            </div>
+
+            <h3>🖥️ Groupe "host" - Surveillance du serveur</h3>
+            
+            <div class="alert-item alert-warning">
+                <h4>⚡ Alerte : high_cpu_load</h4>
+                <div class="code-block" data-title="Règle high_cpu_load">
+- alert: high_cpu_load
+  expr: node_load1 > 1.5
+  for: 30s
+  labels:
+    severity: warning
+  annotations:
+    summary: "Server under high load"
+    description: "Docker host is under high load, the avg load 1m is at {{ $value}}. Reported by instance {{ $labels.instance }} of job {{ $labels.job }}."
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">node_load1 > 1.5</div>
+                    <div class="field-desc">Charge système moyenne sur 1 minute > 1.5 (à ajuster selon le nombre de cores)</div>
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">{{ $value }}</div>
+                    <div class="field-desc">Valeur actuelle de la métrique (ex: 2.3)</div>
+                </div>
+            </div>
+
+            <div class="alert-item alert-warning">
+                <h4>💾 Alerte : high_memory_load</h4>
+                <div class="code-block" data-title="Règle high_memory_load">
+- alert: high_memory_load
+  expr: (sum(node_memory_MemTotal_bytes) - sum(node_memory_MemFree_bytes + node_memory_Buffers_bytes + node_memory_Cached_bytes) ) / sum(node_memory_MemTotal_bytes) * 100 > 85
+  for: 30s
+  labels:
+    severity: warning
+  annotations:
+    summary: "Server memory is almost full"
+    description: "Docker host memory usage is {{ humanize $value}}%. Reported by instance {{ $labels.instance }} of job {{ $labels.job }}."
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">Calcul mémoire</div>
+                    <div class="field-desc">(Mémoire totale - Mémoire libre) / Mémoire totale * 100 > 85%</div>
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">{{ humanize $value }}</div>
+                    <div class="field-desc">Formate la valeur en format lisible (ex: "87.5%")</div>
+                </div>
+            </div>
+
+            <div class="alert-item alert-warning">
+                <h4>💽 Alerte : high_storage_load</h4>
+                <div class="code-block" data-title="Règle high_storage_load">
+- alert: high_storage_load
+  expr: (node_filesystem_size_bytes{fstype="aufs"} - node_filesystem_free_bytes{fstype="aufs"}) / node_filesystem_size_bytes{fstype="aufs"}  * 100 > 85
+  for: 30s
+  labels:
+    severity: warning
+  annotations:
+    summary: "Server storage is almost full"
+    description: "Docker host storage usage is {{ humanize $value}}%. Reported by instance {{ $labels.instance }} of job {{ $labels.job }}."
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">fstype="aufs"</div>
+                    <div class="field-desc">Type de système de fichiers (à adapter : ext4, btrfs, xfs, etc.)</div>
+                </div>
+            </div>
+
+            <h3>🐳 Groupe "containers" - Surveillance des conteneurs</h3>
+            
+            <div class="alert-item alert-critical">
+                <h4>🚨 Alerte : container_down</h4>
+                <div class="code-block" data-title="Règle container_down">
+- alert: container_down
+  expr: time() - container_last_seen{name!=""} > 60
+  for: 30s
+  labels:
+    severity: critical
+  annotations:
+    summary: "Conteneur arrêté"
+    description: "Le conteneur {{ $labels.name }} est down depuis plus de 30 secondes sur {{ $labels.instance }}."
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">time() - container_last_seen{name!=""} > 60</div>
+                    <div class="field-desc">Temps écoulé depuis la dernière fois que le conteneur a été vu > 60 secondes</div>
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">{name!=""}</div>
+                    <div class="field-desc">Filtre pour exclure les conteneurs sans nom</div>
+                </div>
+            </div>
+
+            <div class="alert-item alert-warning">
+                <h4>⚡ Alerte : container_high_cpu</h4>
+                <div class="code-block" data-title="Règle container_high_cpu">
+- alert: container_high_cpu
+  expr: rate(container_cpu_usage_seconds_total{name!=""}[5m]) * 100 > 80
+  for: 2m
+  labels:
+    severity: warning
+  annotations:
+    summary: "Conteneur haute utilisation CPU"
+    description: "Le conteneur {{ $labels.name }} utilise {{ $value }}% de CPU sur {{ $labels.instance }}."
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">rate(...[5m]) * 100</div>
+                    <div class="field-desc">Taux d'utilisation CPU sur 5 minutes, converti en pourcentage</div>
+                </div>
+            </div>
+
+            <div class="alert-item alert-warning">
+                <h4>💾 Alerte : container_high_memory</h4>
+                <div class="code-block" data-title="Règle container_high_memory">
+- alert: container_high_memory
+  expr: container_memory_usage_bytes{name!=""} / container_spec_memory_limit_bytes{name!=""} * 100 > 90
+  for: 2m
+  labels:
+    severity: warning
+  annotations:
+    summary: "Conteneur haute utilisation mémoire"
+    description: "Le conteneur {{ $labels.name }} utilise {{ $value }}% de sa mémoire sur {{ $labels.instance }}."
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">container_spec_memory_limit_bytes</div>
+                    <div class="field-desc">Limite de mémoire configurée pour le conteneur</div>
+                </div>
+            </div>
+
+            <div class="alert-item alert-critical">
+                <h4>🚨 Alerte : application_down_critical</h4>
+                <div class="code-block" data-title="Règle application_down_critical">
+- alert: application_down_critical
+  expr: time() - container_last_seen{name=~".*app.*|.*web.*|.*api.*|.*frontend.*"} > 300
+  for: 1m
+  labels:
+    severity: critical
+  annotations:
+    summary: "🚨 APPLICATION CRITIQUE ARRÊTÉE"
+    description: "L'application {{ $labels.name }} est down depuis plus de 5 minutes sur {{ $labels.instance }}. Redémarrage urgent nécessaire !"
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">{name=~".*app.*|.*web.*|.*api.*|.*frontend.*"}</div>
+                    <div class="field-desc">Regex pour matcher les conteneurs d'application (nom contient app, web, api, ou frontend)</div>
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">> 300</div>
+                    <div class="field-desc">5 minutes (300 secondes) avant d'alerter</div>
+                </div>
+            </div>
+
+            <div class="alert-item alert-critical">
+                <h4>🚨 Alerte : database_down</h4>
+                <div class="code-block" data-title="Règle database_down">
+- alert: database_down
+  expr: time() - container_last_seen{name=~".*db.*|.*mysql.*|.*postgres.*|.*mongo.*"} > 180
+  for: 1m
+  labels:
+    severity: critical
+  annotations:
+    summary: "🚨 BASE DE DONNÉES ARRÊTÉE"
+    description: "La base de données {{ $labels.name }} est down depuis plus de 3 minutes sur {{ $labels.instance }}. Applications inaccessibles !"
+                </div>
+                
+                <div class="field-explanation">
+                    <div class="field-name">{name=~".*db.*|.*mysql.*|.*postgres.*|.*mongo.*"}</div>
+                    <div class="field-desc">Regex pour matcher les conteneurs de base de données</div>
+                </div>
+            </div>
+        </div>
+
+        <h2 id="alertmanager-config">⚙️ Fichier config.yml - Configuration AlertManager</h2>
+
+        <div class="file-section alertmanager-config">
+            <h3>🎯 Structure générale</h3>
+            <div class="code-block" data-title="Structure config.yml">
+global:
+  # Configuration globale (SMTP, etc.)
+
+route:
+  # Règles de routage des alertes
+  group_by: ['alertname', 'instance']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: 'default-receiver'
+  routes:
+  - match:
+      severity: critical
+    receiver: 'critical-receiver'
+
+receivers:
+- name: 'default-receiver'
+  webhook_configs:
+  - url: 'https://discord.com/api/webhooks/...'
+            </div>
+
+            <h4>📝 Explication des sections principales</h4>
+            
+            <div class="field-explanation">
+                <div class="field-name">route</div>
+                <div class="field-desc">Définit comment les alertes sont routées vers les receivers</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">receivers</div>
+                <div class="field-desc">Définit les destinations des notifications (Discord, email, Slack, etc.)</div>
+            </div>
+
+            <h3>🛣️ Section "route" - Routage des alertes</h3>
+            
+            <div class="code-block" data-title="Configuration route">
+route:
+  group_by: ['alertname', 'instance']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: 'discord-critical'
+  routes:
+  - match:
+      severity: critical
+    receiver: 'discord-critical'
+  - match:
+      severity: warning
+    receiver: 'discord-warning'
+            </div>
+
+            <div class="field-explanation">
+                <div class="field-name">group_by</div>
+                <div class="field-desc">Groupe les alertes par alertname et instance pour éviter le spam</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">group_wait</div>
+                <div class="field-desc">Attend 10s avant d'envoyer le premier groupe d'alertes</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">group_interval</div>
+                <div class="field-desc">Intervalle entre les notifications de groupes (10s)</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">repeat_interval</div>
+                <div class="field-desc">Répète l'alerte toutes les heures si non résolue</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">match</div>
+                <div class="field-desc">Condition pour router vers un receiver spécifique</div>
+            </div>
+
+            <h3>📱 Section "receivers" - Destinations des notifications</h3>
+            
+            <h4>🎮 Configuration Discord</h4>
+            
+            <div class="code-block" data-title="Receiver Discord">
+- name: 'discord-critical'
+  webhook_configs:
+  - url: 'https://discord.com/api/webhooks/1234567890/abcdefghijklmnop'
+    send_resolved: true
+    http_config:
+      headers:
+        Content-Type: 'application/json'
+    max_alerts: 5
+    title: '🚨 ALERTE CRITIQUE'
+    text: |
+      **{{ .GroupLabels.alertname }}**
+      
+      🖥️ **Serveur:** {{ .GroupLabels.instance }}
+      ⏰ **Heure:** {{ .StartsAt.Format "15:04:05" }}
+      
+      📝 **Description:**
+      {{ .CommonAnnotations.description }}
+      
+      🔧 **Action requise:** Vérification immédiate nécessaire !
+            </div>
+
+            <div class="field-explanation">
+                <div class="field-name">webhook_configs</div>
+                <div class="field-desc">Configuration pour les webhooks Discord</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">send_resolved</div>
+                <div class="field-desc">Envoie une notification quand l'alerte est résolue</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">max_alerts</div>
+                <div class="field-desc">Nombre maximum d'alertes par message (évite les messages trop longs)</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">{{ .GroupLabels.alertname }}</div>
+                <div class="field-desc">Variable template : nom de l'alerte</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">{{ .GroupLabels.instance }}</div>
+                <div class="field-desc">Variable template : serveur concerné</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">{{ .StartsAt.Format "15:04:05" }}</div>
+                <div class="field-desc">Variable template : heure de début de l'alerte</div>
+            </div>
+
+            <h4>📧 Configuration Email (alternative)</h4>
+            
+            <div class="code-block" data-title="Receiver Email">
+- name: 'email-critical'
+  email_configs:
+  - to: 'admin@votre-domaine.com'
+    from: 'alerts@votre-domaine.com'
+    smarthost: 'smtp.gmail.com:587'
+    auth_username: 'votre-email@gmail.com'
+    auth_password: 'votre-mot-de-passe-app'
+    headers:
+      Subject: '🚨 ALERTE CRITIQUE - {{ .GroupLabels.alertname }}'
+    html: |
+      <h2>🚨 Alerte Critique Détectée</h2>
+      <p><strong>Serveur:</strong> {{ .GroupLabels.instance }}</p>
+      <p><strong>Alerte:</strong> {{ .GroupLabels.alertname }}</p>
+      <p><strong>Description:</strong> {{ .CommonAnnotations.description }}</p>
+      <p><strong>Heure:</strong> {{ .StartsAt }}</p>
+            </div>
+
+            <h3>🎨 Aperçu des messages Discord</h3>
+            
+            <div class="discord-preview">
+                <div class="discord-embed">
+                    <strong>🚨 ALERTE CRITIQUE</strong>
+                    <div class="discord-field">
+                        <div class="discord-field-name">application_down_critical</div>
+                    </div>
+                    <div class="discord-field">
+                        <div class="discord-field-name">🖥️ Serveur:</div>
+                        <div class="discord-field-value">5.189.156.115:8080</div>
+                    </div>
+                    <div class="discord-field">
+                        <div class="discord-field-name">⏰ Heure:</div>
+                        <div class="discord-field-value">14:30:25</div>
+                    </div>
+                    <div class="discord-field">
+                        <div class="discord-field-name">📝 Description:</div>
+                        <div class="discord-field-value">L'application mon_app est down depuis plus de 5 minutes sur 5.189.156.115:8080. Redémarrage urgent nécessaire !</div>
+                    </div>
+                    <div class="discord-field">
+                        <div class="discord-field-name">🔧 Action requise:</div>
+                        <div class="discord-field-value">Vérification immédiate nécessaire !</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3>🎨 Configuration Discord avancée (discord-webhook-config.yml)</h3>
+            
+            <div class="alert-item alert-info">
+                <h4>📄 Fichier discord-webhook-config.yml</h4>
+                <p>Ce fichier contient une <strong>configuration alternative avancée</strong> pour des messages Discord plus beaux avec des embeds colorés.</p>
+            </div>
+
+            <h4>🔄 Différence avec la config simple</h4>
+            
+            <div class="table-container">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Config simple (config.yml)</th>
+                            <th>Config avancée (discord-webhook-config.yml)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Format</strong></td>
+                            <td>Message texte simple</td>
+                            <td>Embed Discord avec couleurs</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Complexité</strong></td>
+                            <td>Simple à comprendre</td>
+                            <td>Plus complexe (JSON)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Apparence</strong></td>
+                            <td>Texte brut</td>
+                            <td>Boîtes colorées, champs organisés</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Couleurs</strong></td>
+                            <td>Pas de couleurs</td>
+                            <td>Rouge pour critique, jaune pour warning</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Timestamp</strong></td>
+                            <td>Heure dans le texte</td>
+                            <td>Timestamp automatique Discord</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h4>📝 Configuration avancée pour alertes critiques</h4>
+            
+            <div class="code-block" data-title="discord-webhook-config.yml - Alerte critique">
+- name: 'discord-critical'
+  webhook_configs:
+  - url: 'VOTRE_WEBHOOK_DISCORD_ICI'
+    send_resolved: true
+    http_config:
+      headers:
+        Content-Type: 'application/json'
+    body: |
+      {
+        "content": "🚨 **ALERTE CRITIQUE DÉTECTÉE**",
+        "embeds": [
+          {
+            "title": "{{ .GroupLabels.alertname }}",
+            "description": "{{ .CommonAnnotations.description }}",
+            "color": 15158332,
+            "fields": [
+              {
+                "name": "🖥️ Serveur",
+                "value": "{{ .GroupLabels.instance }}",
+                "inline": true
+              },
+              {
+                "name": "⏰ Heure",
+                "value": "{{ .StartsAt.Format \"15:04:05\" }}",
+                "inline": true
+              },
+              {
+                "name": "🔧 Action",
+                "value": "Vérification immédiate nécessaire !",
+                "inline": false
+              }
+            ],
+            "footer": {
+              "text": "Prometheus AlertManager"
+            },
+            "timestamp": "{{ .StartsAt.Format \"2006-01-02T15:04:05Z07:00\" }}"
+          }
+        ]
+      }
+            </div>
+
+            <h4>📝 Configuration avancée pour alertes warning</h4>
+            
+            <div class="code-block" data-title="discord-webhook-config.yml - Alerte warning">
+- name: 'discord-warning'
+  webhook_configs:
+  - url: 'VOTRE_WEBHOOK_DISCORD_ICI'
+    send_resolved: true
+    http_config:
+      headers:
+        Content-Type: 'application/json'
+    body: |
+      {
+        "content": "⚠️ **ALERTE WARNING**",
+        "embeds": [
+          {
+            "title": "{{ .GroupLabels.alertname }}",
+            "description": "{{ .CommonAnnotations.description }}",
+            "color": 16776960,
+            "fields": [
+              {
+                "name": "🖥️ Serveur",
+                "value": "{{ .GroupLabels.instance }}",
+                "inline": true
+              },
+              {
+                "name": "⏰ Heure",
+                "value": "{{ .StartsAt.Format \"15:04:05\" }}",
+                "inline": true
+              },
+              {
+                "name": "👀 Action",
+                "value": "Surveillance recommandée",
+                "inline": false
+              }
+            ],
+            "footer": {
+              "text": "Prometheus AlertManager"
+            },
+            "timestamp": "{{ .StartsAt.Format \"2006-01-02T15:04:05Z07:00\" }}"
+          }
+        ]
+      }
+            </div>
+
+            <h4>🎨 Aperçu des messages avec embeds</h4>
+            
+            <div class="discord-preview">
+                <div style="background-color: #36393f; border-left: 4px solid #e74c3c; padding: 15px; margin: 10px 0; border-radius: 4px;">
+                    <div style="color: #ffffff; font-weight: bold; margin-bottom: 10px;">🚨 ALERTE CRITIQUE DÉTECTÉE</div>
+                    <div style="background-color: #2c2f33; padding: 10px; border-radius: 4px;">
+                        <div style="color: #ffffff; font-weight: bold; margin-bottom: 8px;">application_down_critical</div>
+                        <div style="color: #b9bbbe; margin-bottom: 8px;">L'application mon_app est down depuis plus de 5 minutes...</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0;">
+                            <div style="flex: 1; min-width: 120px;">
+                                <div style="color: #ffffff; font-weight: bold; font-size: 12px;">🖥️ Serveur</div>
+                                <div style="color: #b9bbbe; font-size: 14px;">5.189.156.115:8080</div>
+                            </div>
+                            <div style="flex: 1; min-width: 120px;">
+                                <div style="color: #ffffff; font-weight: bold; font-size: 12px;">⏰ Heure</div>
+                                <div style="color: #b9bbbe; font-size: 14px;">14:30:25</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <div style="color: #ffffff; font-weight: bold; font-size: 12px;">🔧 Action</div>
+                            <div style="color: #b9bbbe; font-size: 14px;">Vérification immédiate nécessaire !</div>
+                        </div>
+                        <div style="color: #72767d; font-size: 12px; margin-top: 10px; border-top: 1px solid #4f545c; padding-top: 8px;">
+                            Prometheus AlertManager • aujourd'hui à 14:30
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h4>🔧 Comment utiliser la config avancée</h4>
+            
+            <div class="alert-item alert-warning">
+                <h4>📋 Étapes pour utiliser discord-webhook-config.yml</h4>
+                <ol>
+                    <li><strong>Copiez</strong> le contenu de <code>discord-webhook-config.yml</code></li>
+                    <li><strong>Remplacez</strong> le contenu de votre <code>alertmanager/config.yml</code></li>
+                    <li><strong>Modifiez</strong> <code>VOTRE_WEBHOOK_DISCORD_ICI</code> par votre vraie URL Discord</li>
+                    <li><strong>Redémarrez</strong> AlertManager : <code>docker-compose restart alertmanager</code></li>
+                    <li><strong>Testez</strong> en arrêtant un conteneur</li>
+                </ol>
+            </div>
+
+            <div class="field-explanation">
+                <div class="field-name">"color": 15158332</div>
+                <div class="field-desc">Code couleur rouge pour les alertes critiques (format décimal RGB)</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">"color": 16776960</div>
+                <div class="field-desc">Code couleur jaune pour les alertes warning</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">"inline": true</div>
+                <div class="field-desc">Affiche les champs côte à côte (Serveur et Heure sur la même ligne)</div>
+            </div>
+            
+            <div class="field-explanation">
+                <div class="field-name">"timestamp": "{{ .StartsAt.Format \"2006-01-02T15:04:05Z07:00\" }}"</div>
+                <div class="field-desc">Timestamp automatique Discord au format ISO 8601</div>
+            </div>
+
+            <h4>💡 Recommandation</h4>
+            
+            <div class="alert-item alert-info">
+                <h4>🎯 Quelle configuration choisir ?</h4>
+                <p><strong>Pour commencer :</strong> Utilisez la config simple dans <code>config.yml</code></p>
+                <p><strong>Pour plus de style :</strong> Passez à la config avancée <code>discord-webhook-config.yml</code></p>
+                <p><strong>Les deux fonctionnent parfaitement !</strong> C'est juste une question de préférence esthétique.</p>
+            </div>
+        </div>
+
+        <h2 id="workflow">🔄 Workflow des alertes</h2>
+
+        <div class="workflow-diagram">
+            <h3>📊 Cycle de vie d'une alerte</h3>
+            <div style="text-align: left; margin-top: 20px;">
+                <div style="margin: 15px 0;">
+                    <strong>1. 🔍 Collecte des métriques</strong><br>
+                    <span style="color: #6c757d;">Prometheus récupère les métriques de NodeExporter/cAdvisor</span>
+                </div>
+                <div style="margin: 15px 0;">
+                    <strong>2. ⚖️ Évaluation des règles</strong><br>
+                    <span style="color: #6c757d;">Prometheus vérifie chaque règle d'alerte dans alert.rules</span>
+                </div>
+                <div style="margin: 15px 0;">
+                    <strong>3. 🚨 Déclenchement d'alerte</strong><br>
+                    <span style="color: #6c757d;">Si la condition est vraie pendant la durée 'for', l'alerte est déclenchée</span>
+                </div>
+                <div style="margin: 15px 0;">
+                    <strong>4. 📤 Envoi à AlertManager</strong><br>
+                    <span style="color: #6c757d;">Prometheus envoie l'alerte à AlertManager via HTTP</span>
+                </div>
+                <div style="margin: 15px 0;">
+                    <strong>5. 🛣️ Routage</strong><br>
+                    <span style="color: #6c757d;">AlertManager applique les règles de routage selon les labels</span>
+                </div>
+                <div style="margin: 15px 0;">
+                    <strong>6. 📱 Notification</strong><br>
+                    <span style="color: #6c757d;">Envoi de la notification Discord avec le template configuré</span>
+                </div>
+                <div style="margin: 15px 0;">
+                    <strong>7. ✅ Résolution</strong><br>
+                    <span style="color: #6c757d;">Quand le problème est résolu, notification de résolution envoyée</span>
+                </div>
+            </div>
+        </div>
+
+        <h2 id="examples">💡 Exemples pratiques</h2>
+
+        <div class="example-box">
+            <div class="example-title">🎯 Exemple 1 : Alerte personnalisée pour votre application</div>
+            <div class="code-block" data-title="Alerte personnalisée">
+- alert: mon_app_down
+  expr: up{job="mon-app"} == 0
+  for: 1m
+  labels:
+    severity: critical
+    application: "mon-app"
+  annotations:
+    summary: "Mon application est arrêtée"
+    description: "L'application {{ $labels.job }} sur {{ $labels.instance }} est down depuis plus de 1 minute."
+            </div>
+        </div>
+
+        <div class="example-box">
+            <div class="example-title">🎯 Exemple 2 : Alerte avec seuil personnalisé</div>
+            <div class="code-block" data-title="Seuil personnalisé">
+- alert: custom_cpu_threshold
+  expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 70
+  for: 2m
+  labels:
+    severity: warning
+  annotations:
+    summary: "CPU élevé sur {{ $labels.instance }}"
+    description: "Utilisation CPU: {{ $value }}% sur {{ $labels.instance }}"
+            </div>
+        </div>
+
+        <div class="example-box">
+            <div class="example-title">🎯 Exemple 3 : Alerte de disponibilité</div>
+            <div class="code-block" data-title="Alerte disponibilité">
+- alert: service_availability
+  expr: (up == 1) < 0.95
+  for: 5m
+  labels:
+    severity: warning
+  annotations:
+    summary: "Disponibilité service faible"
+    description: "Seulement {{ $value | humanizePercentage }} des services sont disponibles"
+            </div>
+        </div>
+
+        <h2 id="troubleshooting">🔧 Dépannage</h2>
+
+        <h3>❌ Problèmes courants</h3>
+
+        <div class="alert-item alert-warning">
+            <h4>🚫 Aucune alerte ne se déclenche</h4>
+            <p><strong>Causes possibles :</strong></p>
+            <ul>
+                <li>Les métriques n'existent pas ou ont des noms différents</li>
+                <li>La condition PromQL est incorrecte</li>
+                <li>Le seuil est trop élevé</li>
+                <li>La durée 'for' est trop courte</li>
+            </ul>
+            <div class="command-box"># Vérifiez les métriques disponibles
+curl http://localhost:9090/api/v1/label/__name__/values</div>
+            <div class="command-box"># Testez votre expression PromQL
+curl 'http://localhost:9090/api/v1/query?query=up'</div>
+        </div>
+
+        <div class="alert-item alert-warning">
+            <h4>🚫 Alertes ne sont pas envoyées</h4>
+            <p><strong>Causes possibles :</strong></p>
+            <ul>
+                <li>Webhook Discord incorrect</li>
+                <li>AlertManager ne peut pas joindre Prometheus</li>
+                <li>Configuration de routage incorrecte</li>
+            </ul>
+            <div class="command-box"># Vérifiez les logs AlertManager
+docker logs alertmanager</div>
+            <div class="command-box"># Testez le webhook Discord
+curl -X POST -H "Content-Type: application/json" -d '{"content":"Test"}' VOTRE_WEBHOOK_URL</div>
+        </div>
+
+        <div class="alert-item alert-info">
+            <h4>✅ Commandes de vérification</h4>
+            <div class="command-box"># Vérifier les alertes actives
+curl http://localhost:9090/api/v1/alerts</div>
+            <div class="command-box"># Vérifier les règles chargées
+curl http://localhost:9090/api/v1/rules</div>
+            <div class="command-box"># Recharger la configuration Prometheus
+curl -X POST http://localhost:9090/-/reload</div>
+            <div class="command-box"># Recharger AlertManager
+curl -X POST http://localhost:9093/-/reload</div>
+        </div>
+
+        <h2 id="best-practices">🏆 Bonnes pratiques</h2>
+
+        <div class="table-container">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>✅ Bonne pratique</th>
+                        <th>❌ À éviter</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="critical">
+                        <td><strong>Seuils d'alerte</strong></td>
+                        <td>Seuils réalistes basés sur l'usage réel</td>
+                        <td>Seuils trop bas (spam) ou trop hauts (détection tardive)</td>
+                    </tr>
+                    <tr class="warning">
+                        <td><strong>Durées 'for'</strong></td>
+                        <td>30s-5m selon la criticité</td>
+                        <td>0s (spam) ou >10m (détection tardive)</td>
+                    </tr>
+                    <tr class="info">
+                        <td><strong>Groupement</strong></td>
+                        <td>Grouper par alertname et instance</td>
+                        <td>Pas de groupement (spam)</td>
+                    </tr>
+                    <tr class="critical">
+                        <td><strong>Messages</strong></td>
+                        <td>Descriptions claires avec actions</td>
+                        <td>Messages vagues sans contexte</td>
+                    </tr>
+                    <tr class="warning">
+                        <td><strong>Labels</strong></td>
+                        <td>Labels cohérents (severity, environment)</td>
+                        <td>Labels incohérents ou manquants</td>
+                    </tr>
+                    <tr class="info">
+                        <td><strong>Testing</strong></td>
+                        <td>Tester les alertes régulièrement</td>
+                        <td>Ne jamais tester (alertes cassées)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>📋 Checklist de configuration</h3>
+        
+        <div class="alert-item alert-info">
+            <h4>✅ Checklist avant mise en production</h4>
+            <ul>
+                <li>☐ Webhook Discord configuré et testé</li>
+                <li>☐ Seuils d'alerte adaptés à votre infrastructure</li>
+                <li>☐ Durées 'for' appropriées (pas trop courtes)</li>
+                <li>☐ Messages d'alerte informatifs avec actions</li>
+                <li>☐ Groupement configuré pour éviter le spam</li>
+                <li>☐ Alertes testées en conditions réelles</li>
+                <li>☐ Documentation mise à jour</li>
+                <li>☐ Procédure de résolution définie</li>
+            </ul>
+        </div>
+
+        <h3>🔄 Maintenance régulière</h3>
+        
+        <div class="alert-item alert-info">
+            <h4>📅 Tâches de maintenance</h4>
+            <ul>
+                <li><strong>Hebdomadaire :</strong> Vérifier les alertes non résolues</li>
+                <li><strong>Mensuel :</strong> Analyser les faux positifs et ajuster les seuils</li>
+                <li><strong>Trimestriel :</strong> Réviser les règles et améliorer les messages</li>
+                <li><strong>Annuel :</strong> Audit complet du système d'alertes</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 2px solid #3498db;">
+            <p><strong>Documentation créée le :</strong> <span id="current-date"></span></p>
+            <p><strong>Version :</strong> 1.0 - Configuration complète AlertManager</p>
+            <p><strong>Fichiers couverts :</strong> alert.rules + config.yml</p>
+        </div>
+    </div>
+
+    <script>
+        // Afficher la date actuelle
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('fr-FR');
+        
+        // Ajouter la fonctionnalité d'impression
+        function printGuide() {
+            window.print();
+        }
+        
+        // Ajouter un bouton d'impression
+        const printButton = document.createElement('button');
+        printButton.innerHTML = '🖨️ Imprimer la documentation';
+        printButton.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        `;
+        printButton.onclick = printGuide;
+        document.body.appendChild(printButton);
+
+        // Ajouter la navigation smooth
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

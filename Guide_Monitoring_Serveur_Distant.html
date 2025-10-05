@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide Monitoring Serveur Distant - 5.189.156.115</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+        h2 {
+            color: #34495e;
+            border-left: 4px solid #3498db;
+            padding-left: 15px;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #2c3e50;
+            margin-top: 25px;
+        }
+        .server-info {
+            background-color: #e8f4fd;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .step {
+            background-color: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .command {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .toc {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .toc ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .toc li {
+            margin: 8px 0;
+        }
+        .toc a {
+            text-decoration: none;
+            color: #3498db;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        .url {
+            color: #3498db;
+            font-weight: bold;
+        }
+        .checklist {
+            background-color: #e8f5e8;
+            border: 1px solid #28a745;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .checklist ul {
+            margin: 10px 0;
+        }
+        .checklist li {
+            margin: 5px 0;
+        }
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 GUIDE COMPLET : Monitoring de Serveur Distant avec Dockprom</h1>
+        
+        <div class="server-info">
+            📍 Serveur cible : <span class="highlight">5.189.156.115</span>
+        </div>
+
+        <div class="toc">
+            <h3>📋 Table des matières</h3>
+            <ul>
+                <li><a href="#overview">1. Vue d'ensemble</a></li>
+                <li><a href="#prerequisites">2. Prérequis</a></li>
+                <li><a href="#remote-installation">3. Installation sur le serveur distant</a></li>
+                <li><a href="#local-configuration">4. Configuration Prometheus locale</a></li>
+                <li><a href="#verification">5. Vérification et test</a></li>
+                <li><a href="#firewall">6. Configuration Firewall</a></li>
+                <li><a href="#troubleshooting">7. Dépannage</a></li>
+                <li><a href="#useful-commands">8. Commandes utiles</a></li>
+            </ul>
+        </div>
+
+        <h2 id="overview">🌐 Vue d'ensemble</h2>
+        <p><strong>Architecture du monitoring :</strong></p>
+        <ul>
+            <li><strong>Serveur local</strong> : Votre machine avec Grafana + Prometheus central</li>
+            <li><strong>Serveur distant</strong> : 5.189.156.115 avec NodeExporter + cAdvisor</li>
+            <li><strong>Communication</strong> : Prometheus local récupère les métriques du serveur distant</li>
+        </ul>
+
+        <div class="warning">
+            <strong>⚠️ Important :</strong> Vous devez installer des exporters sur le serveur distant pour pouvoir le monitorer !
+        </div>
+
+        <h2 id="prerequisites">📋 Prérequis</h2>
+        
+        <h3>Sur votre machine locale :</h3>
+        <ul>
+            <li>Docker et Docker Compose installés</li>
+            <li>Accès au projet Dockprom</li>
+            <li>Connexion internet</li>
+        </ul>
+
+        <h3>Sur le serveur distant (5.189.156.115) :</h3>
+        <ul>
+            <li>Docker installé</li>
+            <li>Accès SSH au serveur</li>
+            <li>Ports 9100 et 8080 ouverts (firewall)</li>
+        </ul>
+
+        <h2 id="remote-installation">🚀 Installation sur le serveur distant</h2>
+
+        <div class="step">
+            <h3>Étape 1.1 : Connexion au serveur distant</h3>
+            <div class="command">ssh user@5.189.156.115</div>
+            <p><em>Remplacez "user" par votre nom d'utilisateur SSH</em></p>
+        </div>
+
+        <div class="step">
+            <h3>Étape 1.2 : Vérification de Docker</h3>
+            <div class="command">
+docker --version<br>
+docker-compose --version
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Étape 1.3 : Création du fichier docker-compose pour exporters</h3>
+            <p>Sur le serveur distant, créez le fichier <code>docker-compose-exporters.yml</code> :</p>
+            <div class="command">
+cat > docker-compose-exporters.yml << 'EOF'<br>
+version: '3.8'<br><br>
+services:<br>
+  nodeexporter:<br>
+    image: prom/node-exporter:v1.9.1<br>
+    container_name: nodeexporter<br>
+    volumes:<br>
+      - /proc:/host/proc:ro<br>
+      - /sys:/host/sys:ro<br>
+      - /:/rootfs:ro<br>
+    command:<br>
+      - '--path.procfs=/host/proc'<br>
+      - '--path.rootfs=/rootfs'<br>
+      - '--path.sysfs=/host/sys'<br>
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'<br>
+    restart: unless-stopped<br>
+    ports:<br>
+      - "9100:9100"<br>
+    labels:<br>
+      org.label-schema.group: "monitoring"<br><br>
+  cadvisor:<br>
+    image: gcr.io/cadvisor/cadvisor:v0.52.1<br>
+    container_name: cadvisor<br>
+    privileged: true<br>
+    devices:<br>
+      - /dev/kmsg:/dev/kmsg<br>
+    volumes:<br>
+      - /:/rootfs:ro<br>
+      - /var/run:/var/run:ro<br>
+      - /sys:/sys:ro<br>
+      - /var/lib/docker/:/var/lib/docker:ro<br>
+      - /cgroup:/cgroup:ro<br>
+    restart: unless-stopped<br>
+    ports:<br>
+      - "8080:8080"<br>
+    labels:<br>
+      org.label-schema.group: "monitoring"<br>
+EOF
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Étape 1.4 : Démarrage des exporters</h3>
+            <div class="command">
+# Sur le serveur distant<br>
+docker-compose -f docker-compose-exporters.yml up -d<br><br>
+# Vérification que les conteneurs tournent<br>
+docker ps
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Étape 1.5 : Test d'accès local</h3>
+            <div class="command">
+# Sur le serveur distant, testez l'accès local<br>
+curl http://localhost:9100/metrics | head -10<br>
+curl http://localhost:8080/metrics | head -10
+            </div>
+        </div>
+
+        <h2 id="local-configuration">⚙️ Configuration Prometheus locale</h2>
+
+        <div class="step">
+            <h3>Étape 2.1 : Modification du fichier prometheus.yml</h3>
+            <p>Modifiez le fichier <code>prometheus/prometheus.yml</code> sur votre machine locale :</p>
+            <div class="command">
+global:<br>
+  scrape_interval:     15s<br>
+  evaluation_interval: 15s<br>
+  external_labels:<br>
+      monitor: 'docker-host-alpha'<br><br>
+rule_files:<br>
+  - "alert.rules"<br><br>
+scrape_configs:<br>
+  # Serveur local (existant)<br>
+  - job_name: 'nodeexporter-local'<br>
+    scrape_interval: 5s<br>
+    static_configs:<br>
+      - targets: ['nodeexporter:9100']<br>
+        labels:<br>
+          server: 'local'<br>
+          environment: 'production'<br><br>
+  - job_name: 'cadvisor-local'<br>
+    scrape_interval: 5s<br>
+    static_configs:<br>
+      - targets: ['cadvisor:8080']<br>
+        labels:<br>
+          server: 'local'<br>
+          environment: 'production'<br><br>
+  # SERVEUR DISTANT 5.189.156.115<br>
+  - job_name: 'nodeexporter-remote'<br>
+    scrape_interval: 5s<br>
+    static_configs:<br>
+      - targets: ['5.189.156.115:9100']<br>
+        labels:<br>
+          server: 'remote-server'<br>
+          environment: 'production'<br>
+          instance: '5.189.156.115'<br><br>
+  - job_name: 'cadvisor-remote'<br>
+    scrape_interval: 5s<br>
+    static_configs:<br>
+      - targets: ['5.189.156.115:8080']<br>
+        labels:<br>
+          server: 'remote-server'<br>
+          environment: 'production'<br>
+          instance: '5.189.156.115'<br><br>
+  # Services de monitoring local<br>
+  - job_name: 'prometheus'<br>
+    scrape_interval: 10s<br>
+    static_configs:<br>
+      - targets: ['localhost:9090']<br><br>
+  - job_name: 'pushgateway'<br>
+    scrape_interval: 10s<br>
+    honor_labels: true<br>
+    static_configs:<br>
+      - targets: ['pushgateway:9091']<br><br>
+alerting:<br>
+  alertmanagers:<br>
+  - scheme: http<br>
+    static_configs:<br>
+    - targets: <br>
+      - 'alertmanager:9093'
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Étape 2.2 : Redémarrage des services locaux</h3>
+            <div class="command">
+# Redémarrage de Prometheus pour appliquer la nouvelle config<br>
+docker-compose restart prometheus<br><br>
+# Vérification des logs<br>
+docker-compose logs -f prometheus
+            </div>
+        </div>
+
+        <h2 id="verification">✅ Vérification et test</h2>
+
+        <div class="step">
+            <h3>Étape 3.1 : Vérification des targets dans Prometheus</h3>
+            <ol>
+                <li>Ouvrez votre navigateur : <span class="url">http://localhost:9090</span></li>
+                <li>Allez dans <strong>Status > Targets</strong></li>
+                <li>Vérifiez que vous voyez :
+                    <ul>
+                        <li><code>nodeexporter-remote</code> (UP)</li>
+                        <li><code>cadvisor-remote</code> (UP)</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <h3>Étape 3.2 : Test des métriques</h3>
+            <p>Dans l'interface Prometheus, testez ces requêtes :</p>
+            <div class="command">
+# Métriques système du serveur distant<br>
+node_memory_MemTotal_bytes{instance="5.189.156.115:9100"}<br><br>
+# Conteneurs du serveur distant<br>
+container_memory_usage_bytes{instance="5.189.156.115:8080"}<br><br>
+# CPU du serveur distant<br>
+node_cpu_seconds_total{instance="5.189.156.115:9100"}
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Étape 3.3 : Vérification dans Grafana</h3>
+            <ol>
+                <li>Ouvrez Grafana : <span class="url">http://localhost:3000</span></li>
+                <li>Connectez-vous (admin/admin)</li>
+                <li>Allez dans <strong>Dashboards</strong></li>
+                <li>Ouvrez "Docker Host" ou "Docker Containers"</li>
+                <li>Vous devriez voir les métriques du serveur distant</li>
+            </ol>
+        </div>
+
+        <h2 id="firewall">🔥 Configuration Firewall (Serveur distant)</h2>
+
+        <div class="step">
+            <h3>Étape 4.1 : Ouverture des ports (Ubuntu/Debian)</h3>
+            <div class="command">
+# Sur le serveur distant<br>
+sudo ufw allow 9100/tcp<br>
+sudo ufw allow 8080/tcp<br>
+sudo ufw reload<br><br>
+# Vérification<br>
+sudo ufw status
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Étape 4.2 : Ouverture des ports (CentOS/RHEL)</h3>
+            <div class="command">
+# Sur le serveur distant<br>
+sudo firewall-cmd --permanent --add-port=9100/tcp<br>
+sudo firewall-cmd --permanent --add-port=8080/tcp<br>
+sudo firewall-cmd --reload<br><br>
+# Vérification<br>
+sudo firewall-cmd --list-ports
+            </div>
+        </div>
+
+        <h2 id="troubleshooting">🔧 Dépannage</h2>
+
+        <h3>Problème : Targets DOWN dans Prometheus</h3>
+        <div class="error">
+            <strong>Causes possibles :</strong>
+            <ul>
+                <li><strong>Firewall bloqué</strong> : Vérifiez que les ports sont ouverts</li>
+                <li><strong>Exporters non démarrés</strong> : Vérifiez sur le serveur distant</li>
+                <li><strong>Problème réseau</strong> : Testez la connectivité</li>
+            </ul>
+        </div>
+
+        <div class="command">
+# Sur le serveur distant<br>
+docker ps | grep -E "(nodeexporter|cadvisor)"<br><br>
+# Vérification des logs<br>
+docker logs nodeexporter<br>
+docker logs cadvisor<br><br>
+# Test local sur le serveur distant<br>
+curl http://localhost:9100/metrics<br>
+curl http://localhost:8080/metrics
+        </div>
+
+        <h3>Problème : Pas de métriques dans Grafana</h3>
+        <div class="error">
+            <strong>Solutions :</strong>
+            <ul>
+                <li>Vérifiez que les targets sont UP dans Prometheus</li>
+                <li>Attendez 2-3 minutes pour la collecte des premières métriques</li>
+                <li>Vérifiez les labels dans les requêtes Grafana</li>
+            </ul>
+        </div>
+
+        <h2 id="useful-commands">🛠️ Commandes utiles</h2>
+
+        <h3>Gestion des exporters sur le serveur distant</h3>
+        <div class="command">
+# Arrêt des exporters<br>
+docker-compose -f docker-compose-exporters.yml down<br><br>
+# Redémarrage des exporters<br>
+docker-compose -f docker-compose-exporters.yml restart<br><br>
+# Mise à jour des exporters<br>
+docker-compose -f docker-compose-exporters.yml pull<br>
+docker-compose -f docker-compose-exporters.yml up -d
+        </div>
+
+        <h3>Gestion Prometheus locale</h3>
+        <div class="command">
+# Rechargement de la configuration<br>
+curl -X POST http://admin:admin@localhost:9090/-/reload<br><br>
+# Vérification des targets<br>
+curl http://admin:admin@localhost:9090/api/v1/targets | jq<br><br>
+# Redémarrage complet<br>
+docker-compose down && docker-compose up -d
+        </div>
+
+        <h3>Monitoring en temps réel</h3>
+        <div class="command">
+# Logs Prometheus<br>
+docker-compose logs -f prometheus<br><br>
+# Logs Grafana<br>
+docker-compose logs -f grafana<br><br>
+# Logs NodeExporter distant<br>
+ssh user@5.189.156.115 "docker logs -f nodeexporter"
+        </div>
+
+        <h2>📋 Résumé des étapes</h2>
+        <div class="checklist">
+            <ul>
+                <li>✅ <strong>Connectez-vous au serveur distant</strong> (5.189.156.115)</li>
+                <li>✅ <strong>Créez et démarrez les exporters</strong> (NodeExporter + cAdvisor)</li>
+                <li>✅ <strong>Ouvrez les ports firewall</strong> (9100, 8080)</li>
+                <li>✅ <strong>Modifiez prometheus.yml</strong> sur votre machine locale</li>
+                <li>✅ <strong>Redémarrez Prometheus</strong> local</li>
+                <li>✅ <strong>Vérifiez les targets</strong> dans l'interface Prometheus</li>
+                <li>✅ <strong>Testez dans Grafana</strong></li>
+            </ul>
+        </div>
+
+        <h2>🌐 Informations importantes</h2>
+        <div class="success">
+            <p><strong>URLs d'accès :</strong></p>
+            <ul>
+                <li>Grafana : <span class="url">http://localhost:3000</span> (admin/admin)</li>
+                <li>Prometheus : <span class="url">http://localhost:9090</span></li>
+                <li>NodeExporter distant : <span class="url">http://5.189.156.115:9100</span></li>
+                <li>cAdvisor distant : <span class="url">http://5.189.156.115:8080</span></li>
+            </ul>
+            
+            <p><strong>Sécurité :</strong> Les ports 9100 et 8080 sont maintenant ouverts sur votre serveur distant. Considérez l'ajout d'une authentification si nécessaire.</p>
+            
+            <p><strong>Performance :</strong> L'intervalle de collecte est de 5 secondes pour les métriques système et conteneurs.</p>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 2px solid #3498db;">
+            <p><strong>Guide créé le :</strong> <span id="current-date"></span></p>
+            <p><strong>Serveur cible :</strong> 5.189.156.115</p>
+            <p><strong>Version Dockprom :</strong> Dernière version disponible</p>
+        </div>
+    </div>
+
+    <script>
+        // Afficher la date actuelle
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('fr-FR');
+        
+        // Ajouter la fonctionnalité d'impression
+        function printGuide() {
+            window.print();
+        }
+        
+        // Ajouter un bouton d'impression
+        const printButton = document.createElement('button');
+        printButton.innerHTML = '🖨️ Imprimer le guide';
+        printButton.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            z-index: 1000;
+        `;
+        printButton.onclick = printGuide;
+        document.body.appendChild(printButton);
+    </script>
+</body>
+</html>
