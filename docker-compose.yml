@@ -104,12 +104,17 @@ services:
     labels:
       org.label-schema.group: "monitoring"
 
-  pushgateway:
-    image: prom/pushgateway:v1.11.0
-    container_name: pushgateway
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: blackbox
+    volumes:
+      - ./blackbox:/etc/blackbox
+    command:
+      - '--config.file=/etc/blackbox/blackbox.yml'
     restart: unless-stopped
     expose:
-      - 9091
+      - 9115
     networks:
       - monitor-net
     labels:
@@ -124,6 +129,7 @@ services:
       - "9990:9090"
       - "9193:9093"
       - "9991:9091"
+      - "9115:9115"
     volumes:
       - ./caddy:/etc/caddy
     environment:

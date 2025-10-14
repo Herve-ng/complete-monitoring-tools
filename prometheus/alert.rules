@@ -111,3 +111,165 @@ groups:
       summary: "🚨 BASE DE DONNÉES ARRÊTÉE"
       description: "La base de données {{ $labels.name }} est down depuis plus de 3 minutes sur {{ $labels.instance }}. Applications inaccessibles !"
 
+# ============================================
+# BLACKBOX EXPORTER - Surveillance externe
+# ============================================
+- name: blackbox_critical
+  rules:
+  
+  # Site web complètement inaccessible
+  - alert: SiteWebDown
+    expr: probe_success{job=~"blackbox-http.*"} == 0
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "🔴 SITE WEB INACCESSIBLE"
+      description: "Le site {{ $labels.instance }} ne répond pas depuis 2 minutes. Vérification urgente requise !"
+
+  # Serveur distant ne répond plus au ping
+  - alert: ServeurDistantDown
+    expr: probe_success{job="blackbox-icmp"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "🔴 SERVEUR DISTANT INJOIGNABLE"
+      description: "Le serveur {{ $labels.instance }} ne répond plus au ping. Le serveur est peut-être éteint ou inaccessible !"
+
+  # Service TCP inaccessible (MySQL, PostgreSQL, Redis, etc.)
+  - alert: ServiceTCPDown
+    expr: probe_success{job="blackbox-tcp"} == 0
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "🔴 SERVICE INACCESSIBLE"
+      description: "Le service sur {{ $labels.instance }} ne répond plus. Base de données ou service critique potentiellement arrêté !"
+
+  # Certificat SSL EXPIRÉ
+  - alert: CertificatSSLExpire
+    expr: (probe_ssl_earliest_cert_expiry - time()) < 0
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "🔴 CERTIFICAT SSL EXPIRÉ"
+      description: "Le certificat SSL de {{ $labels.instance }} est EXPIRÉ ! Le site affiche une erreur de sécurité aux visiteurs !"
+
+  # Certificat SSL expire dans moins de 7 jours
+  - alert: CertificatSSLExpireBientot
+    expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 7
+    for: 1h
+    labels:
+      severity: critical
+    annotations:
+      summary: "🔴 CERTIFICAT SSL EXPIRE DANS {{ $value | humanizeDuration }}"
+      description: "Le certificat SSL de {{ $labels.instance }} expire dans moins de 7 jours. Renouvellement URGENT nécessaire !"
+
+  # Code HTTP 5xx (erreur serveur)
+  - alert: ErreurServeur5xx
+    expr: probe_http_status_code >= 500 and probe_http_status_code < 600
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "🔴 ERREUR SERVEUR 5xx"
+      description: "Le site {{ $labels.instance }} retourne une erreur serveur (code {{ $value }}). L'application est probablement plantée !"
+
+- name: blackbox_warning
+  rules:
+
+  # Code HTTP 4xx (erreur client)
+  - alert: ErreurClient4xx
+    expr: probe_http_status_code >= 400 and probe_http_status_code < 500 and probe_http_status_code != 401
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "⚠️ Erreur HTTP 4xx"
+      description: "Le site {{ $labels.instance }} retourne le code {{ $value }}. Vérifiez la configuration."
+
+  # Site très lent (> 5 secondes)
+  - alert: SiteWebTresLent
+    expr: probe_http_duration_seconds > 5
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "⚠️ SITE WEB TRÈS LENT"
+      description: "Le site {{ $labels.instance }} répond en {{ $value | humanizeDuration }} (> 5 secondes). Optimisation recommandée."
+
+  # Site lent (> 2 secondes)
+  - alert: SiteWebLent
+    expr: probe_http_duration_seconds > 2 and probe_http_duration_seconds <= 5
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "⚠️ Site web lent"
+      description: "Le site {{ $labels.instance }} répond en {{ $value | humanizeDuration }} (> 2 secondes)."
+
+  # Certificat SSL expire dans moins de 30 jours
+  - alert: CertificatSSLExpireDans30Jours
+    expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 30 and (probe_ssl_earliest_cert_expiry - time()) / 86400 >= 7
+    for: 6h
+    labels:
+      severity: warning
+    annotations:
+      summary: "⚠️ Certificat SSL expire dans {{ $value }} jours"
+      description: "Le certificat SSL de {{ $labels.instance }} expire dans {{ $value }} jours. Prévoyez le renouvellement."
+
+  # Taux de disponibilité faible (< 99% sur 24h)
+  - alert: DisponibiliteFaible
+    expr: avg_over_time(probe_success[24h]) < 0.99
+    for: 1h
+    labels:
+      severity: warning
+    annotations:
+      summary: "⚠️ Disponibilité inférieure à 99%"
+      description: "Le site {{ $labels.instance }} a une disponibilité de {{ $value | humanizePercentage }} sur les dernières 24h. Objectif : 99%."
+
+  # DNS ne résout plus
+  - alert: DNSNonResolu
+    expr: probe_success{job="blackbox-dns"} == 0
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "⚠️ Problème DNS"
+      description: "Le domaine {{ $labels.instance }} ne peut pas être résolu via DNS."
+
+  # Latence réseau élevée (ping > 100ms)
+  - alert: LatenceReseauElevee
+    expr: probe_icmp_duration_seconds > 0.1
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "⚠️ Latence réseau élevée"
+      description: "Le serveur {{ $labels.instance }} a une latence de {{ $value | humanizeDuration }} (> 100ms)."
+
+- name: blackbox_info
+  rules:
+
+  # Site revenu en ligne (résolu)
+  - alert: SiteWebRecupere
+    expr: probe_success{job=~"blackbox-http.*"} == 1
+    for: 2m
+    labels:
+      severity: info
+    annotations:
+      summary: "✅ Site web récupéré"
+      description: "Le site {{ $labels.instance }} est de nouveau accessible."
+
+  # Certificat SSL renouvelé
+  - alert: CertificatSSLRenouvele
+    expr: changes(probe_ssl_earliest_cert_expiry[1h]) > 0 and (probe_ssl_earliest_cert_expiry - time()) / 86400 > 30
+    for: 5m
+    labels:
+      severity: info
+    annotations:
+      summary: "✅ Certificat SSL renouvelé"
+      description: "Le certificat SSL de {{ $labels.instance }} a été renouvelé avec succès. Expire dans {{ $value }} jours."
+
